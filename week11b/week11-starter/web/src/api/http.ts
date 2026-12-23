@@ -37,12 +37,13 @@ export function apiUrl(path: string): string {
 }
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const isFormData = init.body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(BASE_URL + path, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         // Send the token with every request once logged in
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
